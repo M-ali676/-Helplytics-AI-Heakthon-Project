@@ -1,0 +1,718 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>HelpHub | Community Help Platform</title>
+    <link href="/src/style.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #f9fafb; }
+        .transition-smooth { transition: all 0.2s ease; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1); }
+        .gradient-bg { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+        .toast-notify { position: fixed; bottom: 24px; right: 24px; z-index: 999; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .badge-premium { background: #fbbf24; color: #0f172a; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 10px; }
+    </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Helplytics AI | Community Support Platform</title>
+    <!-- Tailwind CSS v3 + Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #f8fafc; }
+        .gradient-hero { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); }
+        .card-hover { transition: all 0.2s ease; }
+        .card-hover:hover { transform: translateY(-3px); box-shadow: 0 20px 25px -12px rgba(0,0,0,0.15); }
+        .glass-effect { background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); }
+        .ai-badge { background: linear-gradient(135deg, #8b5cf6, #3b82f6); }
+        .toast-notify { position: fixed; bottom: 20px; right: 20px; z-index: 1000; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .stat-card { border: 1px solid rgba(0,0,0,0.05); }
+        .btn-primary { background: #3b82f6; transition: all 0.2s; }
+        .btn-primary:hover { background: #2563eb; transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<script>
+    // ==================== MOCK DATA ====================
+    let currentUser = null;
+    
+    let users = [
+        { id: "u1", name: "Alex Morgan", email: "alex@example.com", password: "123", role: "need_help", skills: ["UI Design", "Figma", "Prototyping"], interests: ["Tech", "Design"], location: "New York", trustScore: 92, badges: ["🏆 Top Helper", "⭐ Trusted"], contributions: 18, bio: "Senior Designer helping creatives", avatar: "A" },
+        { id: "u2", name: "Jamie Lin", email: "jamie@example.com", password: "123", role: "can_help", skills: ["React", "Node.js", "MongoDB"], interests: ["Coding", "Open Source"], location: "San Francisco", trustScore: 88, badges: ["💻 Code Master"], contributions: 12, bio: "Full-stack developer", avatar: "J" },
+        { id: "u3", name: "Taylor Reed", email: "taylor@example.com", password: "123", role: "both", skills: ["Digital Marketing", "SEO", "Content"], interests: ["Marketing", "Growth"], location: "Austin", trustScore: 95, badges: ["🚀 Growth Hacker", "Super Helper"], contributions: 32, bio: "Marketing expert", avatar: "T" }
+    ];
+    
+    let helpRequests = [
+        { id: "r1", userId: "u1", title: "Portfolio website code review", description: "Need React expert to review my portfolio code. Looking for best practices and performance tips.", category: "Tech", urgency: "Medium", tags: ["react", "portfolio", "code-review"], status: "open", createdAt: new Date(Date.now() - 86400000).toISOString(), helperIds: [] },
+        { id: "r2", userId: "u2", title: "Logo design for charity event", description: "Seeking creative designer for a non-profit charity gala. Need modern, impactful logo. Deadline next week.", category: "Design", urgency: "High", tags: ["logo", "branding", "nonprofit"], status: "open", createdAt: new Date(Date.now() - 172800000).toISOString(), helperIds: [] },
+        { id: "r3", userId: "u3", title: "Content writing mentorship", description: "Need help improving blog writing. 1-hour session on SEO-friendly content creation.", category: "Writing", urgency: "Low", tags: ["writing", "seo", "mentor"], status: "open", createdAt: new Date(Date.now() - 3600000).toISOString(), helperIds: [] },
+        { id: "r4", userId: "u2", title: "Database optimization help", description: "MongoDB queries are slow. Need expert to review indexes and aggregation pipelines.", category: "Tech", urgency: "High", tags: ["mongodb", "database", "performance"], status: "open", createdAt: new Date(Date.now() - 7200000).toISOString(), helperIds: [] }
+    ];
+    
+    let messages = [];
+    let notifications = [];
+    let adminLogs = [];
+    
+    // ==================== HELPER FUNCTIONS ====================
+    function addNotification(userId, title, message, type = "info") {
+        const notif = { id: Date.now() + Math.random(), userId, title, message, type, read: false, createdAt: new Date().toISOString() };
+        notifications.push(notif);
+        if (currentUser && currentUser.id === userId) renderApp();
+    }
+    
+    function updateTrustScore(userId, delta, reason) {
+        const u = users.find(u => u.id === userId);
+        if (u) {
+            let oldScore = u.trustScore;
+            u.trustScore = Math.min(100, Math.max(0, u.trustScore + delta));
+            addNotification(userId, "Trust Score Updated", `Your trust score changed from ${oldScore} to ${u.trustScore} (${reason})`, "score");
+            if (delta > 0 && u.trustScore >= 90 && !u.badges.includes("🏅 Elite Helper")) {
+                u.badges.push("🏅 Elite Helper");
+                addNotification(userId, "New Badge Unlocked!", "Congratulations! You earned the Elite Helper badge! 🎉", "badge");
+            }
+        }
+    }
+    
+    // ==================== AI FEATURES ====================
+    function aiSuggestSkills(user) {
+        if (!user) return [];
+        let suggestions = [];
+        if (user.interests?.includes("Design")) suggestions.push("Figma", "Adobe XD", "Illustrator");
+        if (user.interests?.includes("Tech") || user.interests?.includes("Coding")) suggestions.push("JavaScript", "React", "Python");
+        if (user.interests?.includes("Marketing")) suggestions.push("SEO", "Social Media", "Analytics");
+        if (suggestions.length === 0) suggestions = ["Communication", "Problem Solving", "Time Management"];
+        return suggestions.slice(0, 4);
+    }
+    
+    function aiSuggestNeeds(user) {
+        if (!user) return [];
+        if (user.skills?.some(s => s.includes("Design"))) return ["Portfolio Review", "Creative Direction", "Client Feedback"];
+        if (user.skills?.some(s => s.includes("React") || s.includes("Code"))) return ["Code Review", "Deployment Help", "API Integration"];
+        return ["Technical Mentorship", "Career Guidance", "Networking"];
+    }
+    
+    function aiProcessRequest(title, desc) {
+        const text = (title + " " + desc).toLowerCase();
+        let category = "General";
+        let urgency = "Medium";
+        
+        if (text.includes("design") || text.includes("logo") || text.includes("ui") || text.includes("ux")) category = "Design";
+        else if (text.includes("code") || text.includes("react") || text.includes("web") || text.includes("database")) category = "Tech";
+        else if (text.includes("write") || text.includes("blog") || text.includes("content")) category = "Writing";
+        else if (text.includes("market") || text.includes("seo") || text.includes("social")) category = "Marketing";
+        
+        if (text.includes("urgent") || text.includes("asap") || text.includes("deadline") || text.includes("emergency")) urgency = "High";
+        else if (text.includes("later") || text.includes("flexible") || text.includes("whenever")) urgency = "Low";
+        
+        const words = text.split(/\s+/);
+        let tags = words.filter(w => w.length > 3 && !["help","need","please","thanks","would","could"].includes(w)).slice(0, 4);
+        if (tags.length === 0) tags = ["help", "support"];
+        
+        return { category, urgency, suggestedTags: tags };
+    }
+    
+    function aiSummarizeRequest(req) {
+        return `🎯 AI Analysis: This is a ${req.urgency} priority ${req.category} request. Key focus areas: ${req.tags.slice(0,3).join(", ")}. Suggested response time: ${req.urgency === "High" ? "within 24 hours" : req.urgency === "Medium" ? "within 3 days" : "flexible"}.`;
+    }
+    
+    // ==================== STATE & NAVIGATION ====================
+    let currentPage = "landing";
+    let selectedRequestId = null;
+    let selectedChatId = null;
+    let filterCategory = "All";
+    let filterUrgency = "All";
+    
+    function navigate(page, param = null) {
+        currentPage = page;
+        if (param) {
+            if (page === "requestDetail") selectedRequestId = param;
+            if (page === "messaging") selectedChatId = param;
+        }
+        renderApp();
+    }
+    
+    function getUserStats(userId) {
+        const created = helpRequests.filter(r => r.userId === userId).length;
+        const helped = helpRequests.filter(r => r.helperIds.includes(userId)).length;
+        return { created, helped };
+    }
+    
+    function markRequestSolved(reqId) {
+        const req = helpRequests.find(r => r.id === reqId);
+        if (req && req.status === "open") {
+            req.status = "solved";
+            if (req.helperIds.length > 0) {
+                req.helperIds.forEach(helperId => {
+                    updateTrustScore(helperId, 8, "Solved a help request");
+                });
+            }
+            addNotification(req.userId, "Request Solved", `Your request "${req.title}" has been marked as solved!`, "success");
+            renderApp();
+        }
+    }
+    
+    function offerHelp(reqId) {
+        const req = helpRequests.find(r => r.id === reqId);
+        if (req && !req.helperIds.includes(currentUser.id) && req.status === "open") {
+            req.helperIds.push(currentUser.id);
+            updateTrustScore(currentUser.id, 3, "Offered help to someone");
+            addNotification(req.userId, "Someone Can Help!", `${currentUser.name} offered to help with "${req.title}"`, "help");
+            addNotification(currentUser.id, "Offer Sent", `You offered help on "${req.title}"`, "info");
+            renderApp();
+        }
+    }
+    
+    function sendMessage(reqId, toUserId, text) {
+        if (!text.trim()) return;
+        const msg = { id: Date.now(), fromUserId: currentUser.id, toUserId, requestId: reqId, text, timestamp: new Date().toISOString() };
+        messages.push(msg);
+        addNotification(toUserId, "New Message", `${currentUser.name} messaged you about request #${reqId}`, "message");
+        renderApp();
+    }
+    
+    // ==================== AUTH HANDLERS ====================
+    window.handleLogin = () => {
+        const email = document.getElementById("loginEmail").value;
+        const pwd = document.getElementById("loginPass").value;
+        const user = users.find(u => u.email === email && u.password === pwd);
+        if (user) {
+            currentUser = { ...user };
+            addNotification(currentUser.id, "Welcome Back!", `Hello ${currentUser.name}! Ready to help or get help?`, "success");
+            navigate("dashboard");
+        } else {
+            alert("Invalid credentials. Try: alex@example.com / 123");
+        }
+    };
+    
+    window.handleSignup = () => {
+        const name = document.getElementById("signupName").value;
+        const email = document.getElementById("signupEmail").value;
+        const pwd = document.getElementById("signupPass").value;
+        const role = document.getElementById("signupRole").value;
+        if (!name || !email || !pwd) return alert("Please fill all fields");
+        const newId = "u" + (users.length + 1);
+        const newUser = { id: newId, name, email, password: pwd, role, skills: [], interests: [], location: "Remote", trustScore: 70, badges: ["🌟 New Member"], contributions: 0, bio: "Excited to join the community!", avatar: name.charAt(0) };
+        users.push(newUser);
+        currentUser = newUser;
+        navigate("onboarding");
+    };
+    
+    window.completeOnboarding = () => {
+        const skills = document.getElementById("onboardSkills").value.split(",").map(s => s.trim());
+        const interests = document.getElementById("onboardInterests").value.split(",").map(s => s.trim());
+        const location = document.getElementById("onboardLocation").value;
+        currentUser.skills = skills;
+        currentUser.interests = interests;
+        currentUser.location = location || "Global";
+        const idx = users.findIndex(u => u.id === currentUser.id);
+        if (idx !== -1) users[idx] = currentUser;
+        navigate("dashboard");
+    };
+    
+    window.submitRequest = () => {
+        const title = document.getElementById("reqTitle").value;
+        const desc = document.getElementById("reqDesc").value;
+        if (!title || !desc) return alert("Please fill title and description");
+        
+        const { category, urgency, suggestedTags } = aiProcessRequest(title, desc);
+        const tagsInput = document.getElementById("reqTags").value.split(",").map(t => t.trim());
+        const finalTags = [...new Set([...tagsInput, ...suggestedTags])].slice(0, 5);
+        
+        const newReq = {
+            id: "r" + Date.now(),
+            userId: currentUser.id,
+            title,
+            description: desc,
+            category,
+            urgency,
+            tags: finalTags,
+            status: "open",
+            createdAt: new Date().toISOString(),
+            helperIds: []
+        };
+        helpRequests.unshift(newReq);
+        addNotification(currentUser.id, "Request Created", `"${title}" has been posted. AI categorized as ${category}.`, "success");
+        navigate("explore");
+    };
+    
+    window.sendMessageFromChat = () => {
+        const input = document.getElementById("msgInput");
+        if (input.value && selectedChatId) {
+            const req = helpRequests.find(r => r.id === selectedChatId);
+            const toId = req.userId === currentUser.id ? (req.helperIds[0] || req.userId) : req.userId;
+            sendMessage(selectedChatId, toId, input.value);
+            input.value = "";
+            renderApp();
+        }
+    };
+    
+    window.applyFilters = () => {
+        filterCategory = document.getElementById("catFilter").value;
+        filterUrgency = document.getElementById("urgFilter").value;
+        renderApp();
+    };
+    
+    // ==================== RENDER PAGES ====================
+    function renderLanding() {
+        return `
+        <div class="min-h-screen gradient-hero text-white">
+            <div class="container mx-auto px-6 py-20 md:py-28">
+                <div class="flex flex-col lg:flex-row justify-between items-center gap-16">
+                    <div class="flex-1 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 bg-white/10 rounded-full px-4 py-2 mb-6">
+                            <i class="fas fa-robot text-purple-400"></i>
+                            <span class="text-sm">AI-Powered Community Platform</span>
+                        </div>
+                        <h1 class="text-5xl md:text-7xl font-bold leading-tight">Help Others,<br>Grow Together</h1>
+                        <p class="text-xl text-gray-300 mt-6 max-w-lg mx-auto lg:mx-0">Connect with skilled individuals, get AI-powered suggestions, and build your reputation.</p>
+                        <div class="mt-8 flex flex-wrap gap-4 justify-center lg:justify-start">
+                            <button onclick="navigate('auth')" class="bg-white text-gray-900 px-8 py-3 rounded-xl font-semibold hover:bg-gray-100 transition shadow-lg">Get Started →</button>
+                            <button onclick="navigate('explore')" class="border border-white/30 px-8 py-3 rounded-xl font-semibold hover:bg-white/10 transition">Explore Requests</button>
+                        </div>
+                        <div class="mt-12 flex gap-8 justify-center lg:justify-start text-sm">
+                            <div><span class="font-bold text-2xl text-white">2.4k+</span><br>Active Members</div>
+                            <div><span class="font-bold text-2xl text-white">580+</span><br>Requests Solved</div>
+                            <div><span class="font-bold text-2xl text-white">98%</span><br>Satisfaction Rate</div>
+                        </div>
+                    </div>
+                    <div class="flex-1 w-full">
+                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
+                            <i class="fas fa-brain text-4xl text-purple-400 mb-4"></i>
+                            <h3 class="text-2xl font-bold">AI-Powered Features</h3>
+                            <ul class="mt-4 space-y-3 text-gray-200">
+                                <li><i class="fas fa-magic text-green-400 w-6"></i> Auto-categorization & Smart Tags</li>
+                                <li><i class="fas fa-chart-line text-blue-400 w-6"></i> Trust Score & Leaderboard</li>
+                                <li><i class="fas fa-comment-dots text-purple-400 w-6"></i> AI Insights & Suggestions</li>
+                                <li><i class="fas fa-shield-alt text-amber-400 w-6"></i> Smart Urgency Detection</li>
+                            </ul>
+                            <div class="mt-6 pt-4 border-t border-white/20">
+                                <p class="text-sm text-gray-300">⭐ Trusted by learners and professionals worldwide</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }
+    
+    function renderAuth() {
+        return `
+        <div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-6">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
+                <div class="text-center mb-6">
+                    <i class="fas fa-handshake text-4xl text-blue-600"></i>
+                    <h2 class="text-3xl font-bold text-gray-800 mt-2">Welcome to Helplytics</h2>
+                    <p class="text-gray-500">Login or create your account</p>
+                </div>
+                <div id="authTabs" class="flex gap-2 mb-6 border-b">
+                    <button class="tab-btn py-2 px-4 font-medium text-blue-600 border-b-2 border-blue-600" data-tab="login">Login</button>
+                    <button class="tab-btn py-2 px-4 font-medium text-gray-500" data-tab="signup">Signup</button>
+                </div>
+                <div id="loginForm">
+                    <input type="email" id="loginEmail" placeholder="Email address" class="w-full p-3 border rounded-xl mb-3 focus:ring-2 focus:ring-blue-500 outline-none">
+                    <input type="password" id="loginPass" placeholder="Password" class="w-full p-3 border rounded-xl mb-4 focus:ring-2 focus:ring-blue-500 outline-none">
+                    <button onclick="handleLogin()" class="w-full btn-primary text-white py-3 rounded-xl font-semibold">Login →</button>
+                </div>
+                <div id="signupForm" class="hidden">
+                    <input type="text" id="signupName" placeholder="Full Name" class="w-full p-3 border rounded-xl mb-2">
+                    <input type="email" id="signupEmail" placeholder="Email" class="w-full p-3 border rounded-xl mb-2">
+                    <input type="password" id="signupPass" placeholder="Password" class="w-full p-3 border rounded-xl mb-2">
+                    <select id="signupRole" class="w-full p-3 border rounded-xl mb-4">
+                        <option value="need_help">🙏 Need Help</option>
+                        <option value="can_help">🤝 Can Help</option>
+                        <option value="both">✨ Both</option>
+                    </select>
+                    <button onclick="handleSignup()" class="w-full bg-gradient-to-r from-green-500 to-green-600 text-white py-3 rounded-xl font-semibold">Create Account</button>
+                </div>
+                <div class="mt-6 text-center text-sm text-gray-500">
+                    <p>Demo: alex@example.com / 123</p>
+                </div>
+            </div>
+        </div>`;
+    }
+    
+    function renderOnboarding() {
+        if (!currentUser) navigate("auth");
+        return `
+        <div class="min-h-screen bg-gray-100 py-12 px-4">
+            <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-2xl font-bold">Complete Your Profile, ${currentUser.name}!</h2>
+                <p class="text-gray-500 mb-6">Tell us about yourself to get personalized AI suggestions</p>
+                <div class="space-y-4">
+                    <div>
+                        <label class="font-semibold">Skills (comma separated)</label>
+                        <input id="onboardSkills" class="w-full border p-3 rounded-xl mt-1" placeholder="e.g., React, Design, Writing, Marketing">
+                    </div>
+                    <div>
+                        <label class="font-semibold">Interests</label>
+                        <input id="onboardInterests" class="w-full border p-3 rounded-xl mt-1" placeholder="e.g., Tech, Art, Community, Coding">
+                    </div>
+                    <div>
+                        <label class="font-semibold">Location</label>
+                        <input id="onboardLocation" class="w-full border p-3 rounded-xl mt-1" placeholder="City, Country">
+                    </div>
+                    <div class="bg-gradient-to-r from-blue-50 to-purple-50 p-5 rounded-xl mt-4">
+                        <p class="font-bold text-purple-700"><i class="fas fa-robot mr-2"></i>AI Suggestions</p>
+                        <div class="mt-3">
+                            <p class="text-sm font-semibold">💡 Skills you can help with:</p>
+                            <div class="flex flex-wrap gap-2 mt-1">${aiSuggestSkills(currentUser).map(s => `<span class="bg-blue-200 px-3 py-1 rounded-full text-sm">${s}</span>`).join('')}</div>
+                        </div>
+                        <div class="mt-3">
+                            <p class="text-sm font-semibold">🎯 Areas where you may need help:</p>
+                            <div class="flex flex-wrap gap-2 mt-1">${aiSuggestNeeds(currentUser).map(n => `<span class="bg-purple-200 px-3 py-1 rounded-full text-sm">${n}</span>`).join('')}</div>
+                        </div>
+                    </div>
+                    <button onclick="completeOnboarding()" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold mt-4 hover:bg-indigo-700 transition">Continue to Dashboard →</button>
+                </div>
+            </div>
+        </div>`;
+    }
+    
+    function renderDashboard() {
+        if (!currentUser) navigate("auth");
+        const stats = getUserStats(currentUser.id);
+        const recentReqs = helpRequests.filter(r => r.userId === currentUser.id || r.helperIds.includes(currentUser.id)).slice(0, 4);
+        const openRequestsCount = helpRequests.filter(r => r.status === "open").length;
+        
+        return `
+        <div class="bg-gray-100 min-h-screen p-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold">Dashboard</h1>
+                    <button onclick="navigate('createRequest')" class="bg-blue-600 text-white px-5 py-2 rounded-xl flex items-center gap-2"><i class="fas fa-plus"></i> New Request</button>
+                </div>
+                <div class="grid md:grid-cols-4 gap-5 mb-8">
+                    <div class="bg-white p-5 rounded-xl shadow-sm stat-card"><i class="fas fa-tasks text-2xl text-blue-500"></i><p class="text-2xl font-bold mt-2">${stats.created}</p><p class="text-gray-500">Requests Created</p></div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm stat-card"><i class="fas fa-hand-holding-heart text-2xl text-green-500"></i><p class="text-2xl font-bold mt-2">${stats.helped}</p><p class="text-gray-500">People Helped</p></div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm stat-card"><i class="fas fa-star text-2xl text-yellow-500"></i><p class="text-2xl font-bold mt-2">${currentUser.trustScore}</p><p class="text-gray-500">Trust Score</p></div>
+                    <div class="bg-white p-5 rounded-xl shadow-sm stat-card"><i class="fas fa-chart-simple text-2xl text-purple-500"></i><p class="text-2xl font-bold mt-2">${openRequestsCount}</p><p class="text-gray-500">Open Requests</p></div>
+                </div>
+                <div class="grid lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h2 class="font-bold text-xl mb-3">📋 Recent Activity</h2>
+                        ${recentReqs.length ? recentReqs.map(r => `<div class="border-b py-3 flex justify-between items-center"><div><p class="font-semibold">${r.title}</p><span class="text-xs text-gray-400">${r.status}</span></div><span class="text-xs ${r.urgency === 'High' ? 'text-red-500' : 'text-green-500'}">${r.urgency}</span></div>`).join('') : '<p class="text-gray-400">No recent activity</p>'}
+                        <button onclick="navigate('explore')" class="mt-4 text-blue-600 text-sm">View all requests →</button>
+                    </div>
+                    <div class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl shadow-sm p-6">
+                        <i class="fas fa-robot text-3xl mb-3"></i>
+                        <h2 class="font-bold text-xl">✨ AI Insight</h2>
+                        <p class="mt-2 opacity-95">Based on your profile, you're well-suited to help with ${currentUser.skills?.slice(0,2).join(" & ") || "various"} tasks. There are ${openRequestsCount} open requests waiting for your expertise!</p>
+                        <button onclick="navigate('aiCenter')" class="mt-4 bg-white/20 px-4 py-2 rounded-lg text-sm">Explore AI Center →</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }
+    
+    function renderExplore() {
+        let filtered = helpRequests.filter(r => r.status === "open");
+        if (filterCategory !== "All") filtered = filtered.filter(r => r.category === filterCategory);
+        if (filterUrgency !== "All") filtered = filtered.filter(r => r.urgency === filterUrgency);
+        
+        return `
+        <div class="bg-gray-100 min-h-screen p-6">
+            <div class="max-w-6xl mx-auto">
+                <div class="flex justify-between items-center mb-6 flex-wrap gap-3">
+                    <h1 class="text-2xl font-bold">Explore Help Requests</h1>
+                    <button onclick="navigate('createRequest')" class="bg-indigo-600 text-white px-4 py-2 rounded-xl"><i class="fas fa-plus mr-1"></i> Create Request</button>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow-sm mb-6 flex flex-wrap gap-3">
+                    <select id="catFilter" onchange="applyFilters()" class="border rounded-lg p-2"><option>All</option><option>Tech</option><option>Design</option><option>Writing</option><option>Marketing</option></select>
+                    <select id="urgFilter" onchange="applyFilters()" class="border rounded-lg p-2"><option>All</option><option>High</option><option>Medium</option><option>Low</option></select>
+                </div>
+                <div class="grid md:grid-cols-2 gap-5">
+                    ${filtered.map(req => `
+                        <div class="bg-white p-5 rounded-xl shadow-sm card-hover cursor-pointer" onclick="navigate('requestDetail','${req.id}')">
+                            <div class="flex justify-between items-start">
+                                <h3 class="text-xl font-semibold">${req.title}</h3>
+                                <span class="text-xs px-2 py-1 rounded ${req.urgency === 'High' ? 'bg-red-100 text-red-600' : req.urgency === 'Medium' ? 'bg-yellow-100 text-yellow-600' : 'bg-green-100 text-green-600'}">${req.urgency}</span>
+                            </div>
+                            <div class="flex gap-2 mt-2 flex-wrap">
+                                <span class="bg-gray-100 text-xs px-2 py-1 rounded">${req.category}</span>
+                                ${req.tags.slice(0,2).map(t => `<span class="bg-gray-100 text-xs px-2 py-1 rounded">#${t}</span>`).join('')}
+                            </div>
+                            <p class="text-gray-600 mt-3 text-sm">${req.description.substring(0, 100)}...</p>
+                            <div class="mt-3 flex justify-between items-center">
+                                <span class="text-xs text-gray-400"><i class="far fa-clock"></i> ${new Date(req.createdAt).toLocaleDateString()}</span>
+                                <span class="text-blue-600 text-sm">View Details →</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                ${filtered.length === 0 ? '<div class="text-center py-12 bg-white rounded-xl"><i class="fas fa-inbox text-4xl text-gray-400"></i><p class="text-gray-500 mt-2">No requests found</p></div>' : ''}
+            </div>
+        </div>`;
+    }
+    
+    function renderCreateRequest() {
+        return `
+        <div class="bg-gray-100 min-h-screen p-6">
+            <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-2xl font-bold">Create a Help Request</h2>
+                <p class="text-gray-500 mb-6">Our AI will help categorize and tag your request</p>
+                <div class="space-y-4">
+                    <input id="reqTitle" placeholder="Request Title" class="w-full border p-3 rounded-xl">
+                    <textarea id="reqDesc" placeholder="Describe what you need help with..." rows="4" class="w-full border p-3 rounded-xl"></textarea>
+                    <input id="reqTags" placeholder="Tags (comma separated, optional)" class="w-full border p-3 rounded-xl">
+                    <div class="bg-blue-50 p-4 rounded-xl">
+                        <i class="fas fa-robot text-blue-600 mr-2"></i>
+                        <span class="font-semibold">AI will automatically:</span>
+                        <ul class="text-sm mt-2 space-y-1 text-gray-600">
+                            <li>✓ Detect category & urgency</li>
+                            <li>✓ Suggest relevant tags</li>
+                            <li>✓ Optimize for better visibility</li>
+                        </ul>
+                    </div>
+                    <button onclick="submitRequest()" class="w-full bg-green-600 text-white py-3 rounded-xl font-semibold">Publish Request →</button>
+                </div>
+            </div>
+        </div>`;
+    }
+    
+    function renderRequestDetail() {
+        const req = helpRequests.find(r => r.id === selectedRequestId);
+        if (!req) return "<div class='p-10 text-center'>Request not found</div>";
+        const helpers = req.helperIds.map(id => users.find(u => u.id === id)).filter(Boolean);
+        const isOwner = currentUser?.id === req.userId;
+        const alreadyHelped = req.helperIds.includes(currentUser?.id);
+        const canOffer = !isOwner && !alreadyHelped && req.status === "open" && currentUser;
+        
+        return `
+        <div class="bg-gray-100 min-h-screen p-6">
+            <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-8">
+                <div class="flex justify-between items-start">
+                    <h1 class="text-3xl font-bold">${req.title}</h1>
+                    <span class="px-3 py-1 rounded-full text-sm ${req.urgency === 'High' ? 'bg-red-100 text-red-600' : req.urgency === 'Medium' ? 'bg-yellow-100 text-yellow-600' : 'bg-green-100 text-green-600'}">${req.urgency} Priority</span>
+                </div>
+                <div class="flex gap-2 mt-3 flex-wrap">
+                    <span class="bg-gray-100 px-3 py-1 rounded-full text-sm">📁 ${req.category}</span>
+                    ${req.tags.map(t => `<span class="bg-gray-100 px-3 py-1 rounded-full text-sm">#${t}</span>`).join('')}
+                </div>
+                <p class="mt-6 text-gray-700 whitespace-pre-wrap">${req.description}</p>
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-xl mt-6">
+                    <i class="fas fa-microchip text-indigo-600 mr-2"></i>
+                    <span class="font-semibold">AI Summary:</span>
+                    <p class="text-gray-700 mt-1 text-sm">${aiSummarizeRequest(req)}</p>
+                </div>
+                <div class="mt-6">
+                    <h3 class="font-bold text-lg mb-3">🤝 People Helping (${helpers.length})</h3>
+                    ${helpers.length ? helpers.map(h => `<div class="flex justify-between items-center border-b py-2"><span><i class="fas fa-user-circle"></i> ${h.name}</span><span class="text-sm">⭐ ${h.trustScore} trust</span></div>`).join('') : '<p class="text-gray-400 text-sm">No one has offered help yet. Be the first!</p>'}
+                </div>
+                <div class="mt-6 flex gap-3 flex-wrap">
+                    ${canOffer ? `<button onclick="offerHelp('${req.id}'); navigate('explore');" class="bg-green-600 text-white px-6 py-2 rounded-xl">🤝 I Can Help</button>` : ''}
+                    ${isOwner && req.status === "open" ? `<button onclick="markRequestSolved('${req.id}')" class="bg-yellow-600 text-white px-6 py-2 rounded-xl">✔ Mark as Solved</button>` : ''}
+                    ${currentUser ? `<button onclick="navigate('messaging','${req.id}')" class="bg-indigo-600 text-white px-6 py-2 rounded-xl"><i class="fas fa-comment"></i> Message</button>` : ''}
+                </div>
+            </div>
+        </div>`;
+    }
+    
+    function renderMessaging() {
+        const req = helpRequests.find(r => r.id === selectedChatId);
+        if (!req) return "<div class='p-10'>No conversation selected</div>";
+        const otherId = req.userId === currentUser.id ? (req.helperIds[0] || req.userId) : req.userId;
+        const conv = messages.filter(m => m.requestId === selectedChatId && ((m.fromUserId === currentUser.id && m.toUserId === otherId) || (m.fromUserId === otherId && m.toUserId === currentUser.id)));
+        const otherUser = users.find(u => u.id === otherId);
+        
+        return `
+        <div class="bg-gray-100 min-h-screen p-6">
+            <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl h-[80vh] flex flex-col">
+                <div class="p-4 border-b">
+                    <h2 class="font-bold">💬 Chat about: ${req.title}</h2>
+                    <p class="text-sm text-gray-500">with ${otherUser?.name || 'Community Member'}</p>
+                </div>
+                <div class="flex-1 overflow-y-auto p-4 space-y-3" id="chatBox">
+                    ${conv.map(m => `
+                        <div class="flex ${m.fromUserId === currentUser.id ? 'justify-end' : 'justify-start'}">
+                            <div class="max-w-[70%] ${m.fromUserId === currentUser.id ? 'bg-blue-500 text-white' : 'bg-gray-200'} rounded-xl p-3">
+                                <p class="text-sm">${m.text}</p>
+                                <p class="text-xs opacity-70 mt-1">${new Date(m.timestamp).toLocaleTimeString()}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                    ${conv.length === 0 ? '<div class="text-center text-gray-400 py-10">No messages yet. Start the conversation!</div>' : ''}
+                </div>
+                <div class="p-4 border-t flex gap-2">
+                    <input id="msgInput" class="flex-1 border rounded-xl p-2" placeholder="Type your message...">
+                    <button onclick="sendMessageFromChat()" class="bg-blue-600 text-white px-5 rounded-xl">Send</button>
+                </div>
+            </div>
+        </div>`;
+    }
+    
+    function renderLeaderboard() {
+        const sorted = [...users].sort((a, b) => b.trustScore - a.trustScore);
+        return `
+        <div class="bg-gray-100 min-h-screen p-6">
+            <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-8">
+                <h1 class="text-3xl font-bold text-center">🏆 Leaderboard</h1>
+                <p class="text-center text-gray-500 mb-8">Top contributors based on trust score</p>
+                <div class="space-y-3">
+                    ${sorted.map((u, idx) => `
+                        <div class="flex justify-between items-center p-4 ${idx === 0 ? 'bg-yellow-50 border border-yellow-200' : 'border-b'} rounded-xl">
+                            <div class="flex items-center gap-4">
+                                <span class="text-2xl font-bold w-8">${idx + 1}</span>
+                                <div>
+                                    <p class="font-semibold">${u.name}</p>
+                                    <div class="flex gap-1 mt-1">${u.badges.map(b => `<span class="text-xs bg-gray-100 px-2 py-0.5 rounded">${b}</span>`).join('')}</div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-xl font-bold text-yellow-600">${u.trustScore}</p>
+                                <p class="text-xs text-gray-400">${u.contributions} helps</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        </div>`;
+    }
+    
+    function renderAICenter() {
+        const trends = [
+            { category: "Tech", count: 24, trend: "+12%" },
+            { category: "Design", count: 18, trend: "+8%" },
+            { category: "Writing", count: 12, trend: "+5%" }
+        ];
+        
+        return `
+        <div class="bg-gray-100 min-h-screen p-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl p-8 mb-6">
+                    <i class="fas fa-robot text-4xl mb-3"></i>
+                    <h1 class="text-3xl font-bold">AI Insights Center</h1>
+                    <p class="opacity-90 mt-2">Smart analytics and personalized recommendations</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="font-bold text-lg mb-3">📊 Trending Categories</h3>
+                        ${trends.map(t => `<div class="flex justify-between items-center py-2"><span>${t.category}</span><span class="font-semibold">${t.count} requests <span class="text-green-500 text-sm">${t.trend}</span></span></div>`).join('')}
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm p-6">
+                        <h3 class="font-bold text-lg mb-3">💡 Personalized for You</h3>
+                        <p class="text-gray-600">Based on your ${currentUser?.skills?.length || 0} skills, you're in the top 15% of helpers.</p>
+                        <div class="mt-4 p-3 bg-blue-50 rounded-lg">
+                            <p class="text-sm"><i class="fas fa-lightbulb text-yellow-500"></i> Pro tip: Responding to High urgency requests boosts trust score faster!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }
+    
+    function renderNotifications() {
+        const myNotifs = notifications.filter(n => n.userId === currentUser?.id).reverse();
+        return `
+        <div class="bg-gray-100 min-h-screen p-6">
+            <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-6">
+                <h2 class="text-2xl font-bold mb-4">🔔 Notifications</h2>
+                ${myNotifs.length ? myNotifs.map(n => `
+                    <div class="border-b py-3 ${!n.read ? 'bg-blue-50 -mx-3 px-3 rounded' : ''}">
+                        <p class="font-semibold">${n.title}</p>
+                        <p class="text-sm text-gray-600">${n.message}</p>
+                        <span class="text-xs text-gray-400">${new Date(n.createdAt).toLocaleString()}</span>
+                    </div>
+                `).join('') : '<p class="text-center text-gray-400 py-8">No notifications yet</p>'}
+            </div>
+        </div>`;
+    }
+    
+    function renderProfile() {
+        if (!currentUser) return "";
+        const stats = getUserStats(currentUser.id);
+        return `
+        <div class="bg-gray-100 min-h-screen p-6">
+            <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-600 to-purple-600 p-6 text-white">
+                    <div class="flex items-center gap-4">
+                        <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center text-4xl font-bold">${currentUser.avatar || currentUser.name.charAt(0)}</div>
+                        <div><h1 class="text-2xl font-bold">${currentUser.name}</h1><p class="opacity-90">${currentUser.role === "both" ? "Helper & Seeker" : currentUser.role === "can_help" ? "Helper" : "Seeker"}</p></div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div class="grid md:grid-cols-2 gap-4 mb-6">
+                        <div class="bg-gray-50 p-3 rounded-lg"><p class="text-gray-500 text-sm">Trust Score</p><p class="text-2xl font-bold">${currentUser.trustScore}</p></div>
+                        <div class="bg-gray-50 p-3 rounded-lg"><p class="text-gray-500 text-sm">Location</p><p class="font-semibold">${currentUser.location}</p></div>
+                        <div class="bg-gray-50 p-3 rounded-lg"><p class="text-gray-500 text-sm">Requests Created</p><p class="font-semibold">${stats.created}</p></div>
+                        <div class="bg-gray-50 p-3 rounded-lg"><p class="text-gray-500 text-sm">People Helped</p><p class="font-semibold">${stats.helped}</p></div>
+                    </div>
+                    <div class="mb-4"><p class="font-semibold">🔧 Skills</p><div class="flex flex-wrap gap-2 mt-1">${currentUser.skills?.map(s => `<span class="bg-gray-100 px-3 py-1 rounded-full text-sm">${s}</span>`).join('') || 'Not specified'}</div></div>
+                    <div><p class="font-semibold">🏅 Badges</p><div class="flex flex-wrap gap-2 mt-1">${currentUser.badges?.map(b => `<span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm">${b}</span>`).join('')}</div></div>
+                </div>
+            </div>
+        </div>`;
+    }
+    
+    function renderApp() {
+        let content = "";
+        if (!currentUser && !["landing", "auth"].includes(currentPage)) navigate("landing");
+        
+        const pageMap = {
+            landing: renderLanding, auth: renderAuth, onboarding: renderOnboarding,
+            dashboard: renderDashboard, explore: renderExplore, createRequest: renderCreateRequest,
+            requestDetail: renderRequestDetail, messaging: renderMessaging, leaderboard: renderLeaderboard,
+            aiCenter: renderAICenter, notifications: renderNotifications, profile: renderProfile
+        };
+        content = pageMap[currentPage] ? pageMap[currentPage]() : "<div class='p-10'>404</div>";
+        
+        const navBar = currentUser && !["landing", "auth", "onboarding"].includes(currentPage) ? `
+        <div class="bg-white shadow-md sticky top-0 z-50 px-6 py-3 flex flex-wrap justify-between items-center">
+            <div class="flex items-center gap-2"><i class="fas fa-brain text-indigo-600 text-xl"></i><span class="font-bold text-xl">Helplytics AI</span></div>
+            <div class="flex gap-4 flex-wrap">
+                <button onclick="navigate('dashboard')" class="hover:text-blue-600">Dashboard</button>
+                <button onclick="navigate('explore')" class="hover:text-blue-600">Explore</button>
+                <button onclick="navigate('leaderboard')" class="hover:text-blue-600">Leaderboard</button>
+                <button onclick="navigate('aiCenter')" class="hover:text-blue-600">AI Center</button>
+                <button onclick="navigate('notifications')" class="relative"><i class="fas fa-bell"></i>${notifications.filter(n=>n.userId===currentUser?.id && !n.read).length ? `<span class="absolute -top-1 -right-2 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">${notifications.filter(n=>n.userId===currentUser?.id && !n.read).length}</span>` : ''}</button>
+                <button onclick="navigate('profile')" class="hover:text-blue-600">Profile</button>
+                <button onclick="currentUser=null; navigate('landing')" class="text-red-500 hover:text-red-600">Logout</button>
+            </div>
+        </div>` : "";
+        
+        document.getElementById("root").innerHTML = navBar + content;
+        
+        if (currentPage === "auth") {
+            setTimeout(() => {
+                const loginForm = document.getElementById("loginForm");
+                const signupForm = document.getElementById("signupForm");
+                document.querySelectorAll(".tab-btn").forEach(btn => {
+                    btn.onclick = (e) => {
+                        const tab = e.target.dataset.tab;
+                        loginForm.classList.toggle("hidden", tab === "signup");
+                        signupForm.classList.toggle("hidden", tab !== "signup");
+                        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("text-blue-600", "border-blue-600"));
+                        e.target.classList.add("text-blue-600", "border-blue-600");
+                    };
+                });
+            }, 100);
+        }
+    }
+    
+    renderApp();
+</script>
+</body>
+</html>
